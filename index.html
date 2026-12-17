@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gift Card Maker</title>
+<style>
+  /* Simple reset so spacing behaves the same in every browser */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Segoe UI", Arial, sans-serif; background: linear-gradient(135deg, #fdf2f8, #e0e7ff 55%, #ecfeff); color: #1f2430; min-height: 100vh; padding: 28px 18px 44px; }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+  .topnav { display: flex; justify-content: center; gap: 10px; margin-bottom: 26px; flex-wrap: wrap; }
+  .topnav a { text-decoration: none; font-weight: 700; color: #3730a3; background: rgba(255,255,255,.85); padding: 10px 18px; border-radius: 999px; box-shadow: 0 6px 18px rgba(31,36,48,.10); }
+  .topnav a.active { background: #1f2430; color: #fff; }
+  header { text-align: center; margin-bottom: 28px; }
+  .badge { display: inline-block; background: #1f2430; color: #fff; padding: 6px 14px; border-radius: 999px; font-size: 13px; letter-spacing: .4px; }
+  h1 { font-size: clamp(36px, 6vw, 58px); margin: 14px 0 8px; }
+  header p { color: #4b5563; font-size: 17px; }
+  .layout { display: grid; grid-template-columns: 380px 1fr; gap: 24px; align-items: start; }
+  .panel { background: rgba(255,255,255,.94); border-radius: 20px; padding: 24px; box-shadow: 0 18px 45px rgba(31,36,48,.14); }
+  .panel h2 { font-size: 22px; margin-bottom: 16px; }
+  .hint { font-weight: 700; margin-bottom: 10px; }
+  .themes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+  .theme-btn { border: 3px solid transparent; border-radius: 14px; padding: 13px 8px; color: #fff; font: inherit; font-weight: 700; cursor: pointer; transition: transform .15s ease, border-color .15s ease; }
+  .theme-btn:hover { transform: translateY(-2px); }
+  .theme-btn.active { border-color: #1f2430; box-shadow: inset 0 0 0 2px #fff; }
+  .t-birthday { background: linear-gradient(135deg, #ff5f8f, #ff9a5a, #ffd166); }
+  .t-thanks { background: linear-gradient(135deg, #0ea5a4, #22c55e, #a3e635); }
+  .t-congrats { background: linear-gradient(135deg, #6366f1, #a855f7, #ec4899); }
+  .t-friendship { background: linear-gradient(135deg, #06b6d4, #3b82f6, #8b5cf6); }
+  .t-newyear { background: linear-gradient(135deg, #312e81, #7c3aed, #f59e0b); grid-column: span 2; }
+  label { display: block; font-weight: 700; margin: 16px 0 7px; }
+  input, textarea { width: 100%; font: inherit; padding: 12px 14px; border: 2px solid #e5e7eb; border-radius: 12px; background: #fff; }
+  input:focus, textarea:focus { outline: none; border-color: #6366f1; }
+  textarea { min-height: 112px; resize: vertical; line-height: 1.55; }
+  .count { text-align: right; color: #6b7280; font-size: 13px; margin-top: 5px; }
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+  .btn { border: none; border-radius: 12px; padding: 13px 10px; font: inherit; font-weight: 700; cursor: pointer; transition: transform .15s ease, opacity .15s ease; }
+  .btn:hover { transform: translateY(-2px); opacity: .94; }
+  .btn-light { background: #eef2ff; color: #3730a3; }
+  .btn-primary { background: #1f2430; color: #fff; }
+  .note, .preview-note { color: #6b7280; font-size: 14px; margin-top: 14px; line-height: 1.55; }
+  .preview-note { text-align: center; }
+  .card-wrap { position: sticky; top: 24px; }
+  .card { position: relative; overflow: hidden; min-height: 530px; border-radius: 28px; padding: 50px 46px; color: #fff; text-align: center; display: flex; align-items: center; justify-content: center; box-shadow: 0 26px 60px rgba(31,36,48,.28); transition: background .4s ease; }
+  /* Decorative shapes made only with CSS, no images needed */
+  .circle { position: absolute; border-radius: 50%; background: rgba(255,255,255,.18); }
+  .c1 { width: 270px; height: 270px; top: -120px; right: -80px; }
+  .c2 { width: 190px; height: 190px; bottom: -90px; left: -60px; }
+  .c3 { width: 74px; height: 74px; top: 58px; left: 54px; background: rgba(255,255,255,.28); }
+  .ring { position: absolute; width: 150px; height: 150px; border-radius: 50%; border: 22px solid rgba(255,255,255,.20); bottom: 42px; right: 48px; }
+  .dots { position: absolute; width: 150px; height: 90px; left: 34px; bottom: 34px; background-image: radial-gradient(rgba(255,255,255,.75) 3px, transparent 3.5px); background-size: 22px 22px; }
+  .card::after { content: ""; position: absolute; inset: 18px; border: 2px solid rgba(255,255,255,.55); border-radius: 20px; pointer-events: none; }
+  .card-inner { position: relative; z-index: 2; max-width: 600px; }
+  .card-label { display: inline-block; background: rgba(0,0,0,.20); padding: 7px 16px; border-radius: 999px; font-size: 13px; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase; }
+  .card h2 { font-family: Georgia, "Times New Roman", serif; font-size: clamp(40px, 6vw, 64px); line-height: 1.12; margin-top: 20px; text-shadow: 0 3px 14px rgba(0,0,0,.22); }
+  .divider { width: 76px; height: 5px; background: #fff; border-radius: 999px; margin: 24px auto; }
+  .dear { font-size: 23px; font-weight: 700; margin-bottom: 14px; }
+  .message { font-size: 20px; line-height: 1.7; white-space: pre-wrap; word-break: break-word; }
+  .from { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-size: 23px; margin-top: 30px; }
+  footer { text-align: center; color: #6b7280; margin-top: 30px; font-size: 14px; }
+  #confettiCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
+  #toast { position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 20px); background: #1f2430; color: #fff; padding: 12px 20px; border-radius: 999px; opacity: 0; pointer-events: none; transition: .25s ease; z-index: 60; font-weight: 600; }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: 1fr; }
+    .card-wrap { position: static; order: -1; }
+    .card { min-height: 450px; padding: 42px 26px; }
+    .message { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="confettiCanvas"></canvas>
+<div class="wrap">
+  <nav class="topnav">
+    <a class="active" href="index.html">Gift Card Maker</a>
+    <a href="converter.html">File Converter</a>
+  </nav>
+  <header>
+    <span class="badge">Made with HTML, CSS and JavaScript</span>
+    <h1>Gift Card Maker</h1>
+    <p>Pick a theme, write something kind, and download a card worth sharing.</p>
+  </header>
+  <main class="layout">
+    <section class="panel" aria-label="Card settings">
+      <h2>Design your card</h2>
+      <p class="hint">1. Choose a theme</p>
+      <div class="themes" id="themeButtons">
+        <button class="theme-btn t-birthday active" data-theme="birthday" type="button">Birthday</button>
+        <button class="theme-btn t-thanks" data-theme="thanks" type="button">Thank You</button>
+        <button class="theme-btn t-congrats" data-theme="congrats" type="button">Congrats</button>
+        <button class="theme-btn t-friendship" data-theme="friendship" type="button">Friendship</button>
+        <button class="theme-btn t-newyear" data-theme="newyear" type="button">New Year</button>
+      </div>
+      <p class="hint">2. Add your words</p>
+      <label for="receiver">Receiver name</label>
+      <input id="receiver" maxlength="40" placeholder="e.g. Ayesha" value="Ayesha">
+      <label for="sender">Your name</label>
+      <input id="sender" maxlength="40" placeholder="e.g. Sufian" value="Sufian">
+      <label for="message">Your message</label>
+      <textarea id="message" maxlength="220">Wishing you a day full of laughter, cake, and all the people who make you smile. You deserve every bit of it.</textarea>
+      <div class="count"><span id="charCount">0</span> / 220</div>
+      <div class="actions">
+        <button id="randomBtn" class="btn btn-light" type="button">Random message</button>
+        <button id="confettiBtn" class="btn btn-light" type="button">Confetti</button>
+        <button id="copyBtn" class="btn btn-light" type="button">Copy message</button>
+        <button id="downloadBtn" class="btn btn-primary" type="button">Download PNG</button>
+      </div>
+      <p class="note">Tip: everything updates live, and the downloaded PNG is drawn with the Canvas API. No libraries, no build step.</p>
+    </section>
+    <section class="card-wrap" aria-label="Card preview">
+      <div class="card" id="card">
+        <span class="circle c1"></span>
+        <span class="circle c2"></span>
+        <span class="circle c3"></span>
+        <span class="ring"></span>
+        <span class="dots"></span>
+        <div class="card-inner">
+          <span class="card-label" id="cardLabel">Birthday</span>
+          <h2 id="cardTitle">Happy Birthday!</h2>
+          <div class="divider"></div>
+          <p class="dear" id="cardReceiver">Dear Ayesha,</p>
+          <p class="message" id="cardMessage"></p>
+          <p class="from" id="cardSender">With love, Sufian</p>
+        </div>
+      </div>
+      <p class="preview-note">Live preview. Your PNG will be 1200 x 750 pixels.</p>
+    </section>
+  </main>
+  <footer>A small open-source project. Just open index.html in a browser to use it.</footer>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+  // All theme data lives in one place, so adding a theme is easy.
+  const themes = {
+    birthday: { label: "Birthday", title: "Happy Birthday!", colors: ["#ff5f8f", "#ff9a5a", "#ffd166"], messages: [
+      "Wishing you a day full of laughter, cake, and all the people who make you smile. You deserve every bit of it.",
+      "Another year wiser, kinder, and even more wonderful. Happy birthday, and may this year be your best one yet.",
+      "May your day be as bright as your smile and your year as sweet as birthday cake. Have a fantastic one.",
+      "Sending you balloons of happiness and a big slice of joy today. Enjoy every moment of your special day." ] },
+    thanks: { label: "Thank You", title: "Thank You So Much!", colors: ["#0ea5a4", "#22c55e", "#a3e635"], messages: [
+      "Thank you for your kindness, your time, and your big heart. It meant more than words can say.",
+      "Some people make the world brighter just by being in it. Thank you for being one of those people.",
+      "I am truly grateful for everything you have done. Please know that your help will never be forgotten.",
+      "A small card for a huge thank you. Your generosity and support made all the difference." ] },
+    congrats: { label: "Congrats", title: "Congratulations!", colors: ["#6366f1", "#a855f7", "#ec4899"], messages: [
+      "You worked hard, stayed patient, and earned this moment. Congratulations on a brilliant achievement.",
+      "This success looks great on you. Wishing you even bigger wins and brighter days ahead.",
+      "Hard work plus courage equals this. So proud of you, and excited to see what you do next.",
+      "You dreamed it, you chased it, and you made it real. Congratulations, you truly deserve this." ] },
+    friendship: { label: "Friendship", title: "For My Dear Friend", colors: ["#06b6d4", "#3b82f6", "#8b5cf6"], messages: [
+      "Life is simply better with a friend like you in it. Thank you for the laughs, the talks, and everything.",
+      "Good friends are rare, and you are one of the best. Grateful for you today and every day.",
+      "Through every high and low, you have always been there. That is what true friendship looks like.",
+      "Just a little reminder that you are appreciated, admired, and very much loved. Keep shining, friend." ] },
+    newyear: { label: "New Year", title: "Happy New Year!", colors: ["#312e81", "#7c3aed", "#f59e0b"], messages: [
+      "Wishing you twelve months of health, happiness, and new adventures. May this year be kind to you.",
+      "A fresh page, a new chapter, and endless possibilities. Here is to a wonderful year ahead.",
+      "May the new year bring you closer to your dreams and fill your days with people you love.",
+      "Cheers to new beginnings, brave plans, and beautiful moments. Happy New Year to you and yours." ] }
+  };
+  let currentTheme = "birthday";
+  // Short helper to find elements by id.
+  const byId = function (id) { return document.getElementById(id); };
+  const card = byId("card");
+  const cardLabel = byId("cardLabel");
+  const cardTitle = byId("cardTitle");
+  const cardReceiver = byId("cardReceiver");
+  const cardMessage = byId("cardMessage");
+  const cardSender = byId("cardSender");
+  const receiverInput = byId("receiver");
+  const senderInput = byId("sender");
+  const messageInput = byId("message");
+  const charCount = byId("charCount");
+  const toast = byId("toast");
+  let toastTimer = null;
+  function showToast(text) {
+    toast.textContent = text;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.classList.remove("show"); }, 2400);
+  }
+  function receiverName() { return receiverInput.value.trim() || "Friend"; }
+  function senderName() { return senderInput.value.trim() || "Someone who cares"; }
+  function messageText() { return messageInput.value.trim() || "Wishing you a wonderful day, today and always."; }
+  // Redraw the preview from the current inputs. textContent keeps it safe.
+  function updateCard() {
+    const theme = themes[currentTheme];
+    card.style.background = "linear-gradient(135deg, " + theme.colors.join(", ") + ")";
+    cardLabel.textContent = theme.label;
+    cardTitle.textContent = theme.title;
+    cardReceiver.textContent = "Dear " + receiverName() + ",";
+    cardMessage.textContent = messageText();
+    cardSender.textContent = "With love, " + senderName();
+    charCount.textContent = messageInput.value.length;
+  }
+  // Theme buttons
+  document.querySelectorAll(".theme-btn").forEach(function (button) {
+    button.addEventListener("click", function () {
+      currentTheme = button.dataset.theme;
+      document.querySelectorAll(".theme-btn").forEach(function (b) { b.classList.toggle("active", b === button); });
+      updateCard();
+      launchConfetti(45);
+    });
+  });
+  // Live preview while typing
+  [receiverInput, senderInput, messageInput].forEach(function (input) { input.addEventListener("input", updateCard); });
+  // Pick a random message for the current theme (not the same one twice).
+  byId("randomBtn").addEventListener("click", function () {
+    const options = themes[currentTheme].messages;
+    let next = options[Math.floor(Math.random() * options.length)];
+    while (options.length > 1 && next === messageInput.value.trim()) { next = options[Math.floor(Math.random() * options.length)]; }
+    messageInput.value = next;
+    updateCard();
+    showToast("Here is a fresh message for you.");
+  });
+  // Copy a nicely formatted version of the card text.
+  byId("copyBtn").addEventListener("click", function () {
+    const text = themes[currentTheme].title + "\n\nDear " + receiverName() + ",\n" + messageText() + "\n\nWith love, " + senderName();
+    function fallbackCopy() {
+      const box = document.createElement("textarea");
+      box.value = text;
+      document.body.appendChild(box);
+      box.select();
+      try { document.execCommand("copy"); showToast("Message copied."); } catch (error) { showToast("Copy did not work in this browser."); }
+      box.remove();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { showToast("Message copied."); }).catch(fallbackCopy);
+    } else { fallbackCopy(); }
+  });
+  // Confetti, drawn on a full-screen canvas.
+  const confettiCanvas = byId("confettiCanvas");
+  const confettiCtx = confettiCanvas.getContext("2d");
+  let particles = [];
+  let confettiRunning = false;
+  function launchConfetti(count) {
+    confettiCanvas.width = window.innerWidth;
+    confettiCanvas.height = window.innerHeight;
+    const colors = themes[currentTheme].colors.concat(["#ffffff", "#ffd166"]);
+    const total = count || 150;
+    for (let i = 0; i < total; i++) {
+      particles.push({ x: Math.random() * confettiCanvas.width, y: -30 - Math.random() * confettiCanvas.height * 0.35, w: 6 + Math.random() * 8, h: 8 + Math.random() * 10, vy: 2.2 + Math.random() * 3.2, vx: -2 + Math.random() * 4, rotation: Math.random() * Math.PI, spin: -0.12 + Math.random() * 0.24, color: colors[Math.floor(Math.random() * colors.length)], circle: Math.random() > 0.6 });
+    }
+    if (!confettiRunning) { confettiRunning = true; requestAnimationFrame(drawConfetti); }
+  }
+  function drawConfetti() {
+    confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+    particles = particles.filter(function (p) { return p.y < confettiCanvas.height + 40; });
+    particles.forEach(function (p) {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rotation += p.spin;
+      confettiCtx.save();
+      confettiCtx.translate(p.x, p.y);
+      confettiCtx.rotate(p.rotation);
+      confettiCtx.fillStyle = p.color;
+      if (p.circle) { confettiCtx.beginPath(); confettiCtx.arc(0, 0, p.w / 2, 0, Math.PI * 2); confettiCtx.fill(); } else { confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); }
+      confettiCtx.restore();
+    });
+    if (particles.length > 0) { requestAnimationFrame(drawConfetti); } else { confettiRunning = false; confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height); }
+  }
+  byId("confettiBtn").addEventListener("click", function () { launchConfetti(170); });
+  // Download the card as a PNG, drawn by hand on a canvas.
+  function roundedRect(ctx, x, y, width, height, radius) {
+    ctx.beginPath();
+    ctx.moveTo(x + radius, y);
+    ctx.arcTo(x + width, y, x + width, y + height, radius);
+    ctx.arcTo(x + width, y + height, x, y + height, radius);
+    ctx.arcTo(x, y + height, x, y, radius);
+    ctx.arcTo(x, y, x + width, y, radius);
+    ctx.closePath();
+  }
+  // Split long text into lines that fit the card.
+  function wrapLines(ctx, text, maxWidth, maxLines) {
+    const words = text.split(/\s+/);
+    const lines = [];
+    let line = "";
+    words.forEach(function (word) {
+      const test = line ? line + " " + word : word;
+      if (ctx.measureText(test).width > maxWidth && line) { lines.push(line); line = word; } else { line = test; }
+    });
+    if (line) { lines.push(line); }
+    if (lines.length > maxLines) {
+      const kept = lines.slice(0, maxLines);
+      kept[maxLines - 1] = kept[maxLines - 1].replace(/\.*$/, "") + "...";
+      return kept;
+    }
+    return lines;
+  }
+  function downloadCard() {
+    const theme = themes[currentTheme];
+    const canvas = document.createElement("canvas");
+    canvas.width = 1200;
+    canvas.height = 750;
+    const ctx = canvas.getContext("2d");
+    // Background gradient
+    const gradient = ctx.createLinearGradient(0, 0, 1200, 750);
+    gradient.addColorStop(0, theme.colors[0]);
+    gradient.addColorStop(0.55, theme.colors[1]);
+    gradient.addColorStop(1, theme.colors[2]);
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, 1200, 750);
+    // Decorative circles, ring and dots to match the preview
+    ctx.fillStyle = "rgba(255,255,255,0.18)";
+    [[1120, 40, 190], [40, 720, 150], [150, 130, 52]].forEach(function (c) { ctx.beginPath(); ctx.arc(c[0], c[1], c[2], 0, Math.PI * 2); ctx.fill(); });
+    ctx.strokeStyle = "rgba(255,255,255,0.20)";
+    ctx.lineWidth = 34;
+    ctx.beginPath();
+    ctx.arc(1055, 610, 82, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = "rgba(255,255,255,0.75)";
+    for (let row = 0; row < 4; row++) { for (let col = 0; col < 7; col++) { ctx.beginPath(); ctx.arc(78 + col * 30, 600 + row * 30, 4, 0, Math.PI * 2); ctx.fill(); } }
+    // Inner border
+    ctx.strokeStyle = "rgba(255,255,255,0.55)";
+    ctx.lineWidth = 3;
+    roundedRect(ctx, 36, 36, 1128, 678, 36);
+    ctx.stroke();
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#ffffff";
+    // Theme label inside a soft pill
+    ctx.font = "700 25px Arial, sans-serif";
+    const label = theme.label.toUpperCase();
+    const labelWidth = ctx.measureText(label).width + 56;
+    ctx.fillStyle = "rgba(0,0,0,0.20)";
+    roundedRect(ctx, 600 - labelWidth / 2, 78, labelWidth, 46, 23);
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(label, 600, 110);
+    // Title, divider and greeting
+    ctx.font = "700 72px Georgia, serif";
+    ctx.fillText(theme.title, 600, 215);
+    ctx.fillRect(556, 242, 88, 6);
+    ctx.font = "700 37px Arial, sans-serif";
+    ctx.fillText("Dear " + receiverName() + ",", 600, 312);
+    // Message, wrapped to fit
+    ctx.font = "32px Arial, sans-serif";
+    const lines = wrapLines(ctx, messageText(), 860, 5);
+    lines.forEach(function (line, index) { ctx.fillText(line, 600, 372 + index * 46); });
+    // Sign-off and small footer
+    ctx.font = "italic 36px Georgia, serif";
+    ctx.fillText("With love, " + senderName(), 600, 640);
+    ctx.font = "20px Arial, sans-serif";
+    ctx.fillStyle = "rgba(255,255,255,0.88)";
+    ctx.fillText("Made with Gift Card Maker", 600, 692);
+    // Turn the canvas into a downloadable PNG file.
+    canvas.toBlob(function (blob) {
+      if (!blob) { showToast("Sorry, the PNG could not be created."); return; }
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "gift-card.png";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      showToast("Your PNG is downloading.");
+      launchConfetti(90);
+    }, "image/png");
+  }
+  byId("downloadBtn").addEventListener("click", downloadCard);
+  // First paint, plus a small welcome celebration.
+  updateCard();
+  setTimeout(function () { launchConfetti(90); }, 450);
+</script>
+</body>
+</html>
