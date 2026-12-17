@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>File Converter - Gift Card Maker</title>
+<style>
+  /* Same friendly style as the Gift Card Maker page */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Segoe UI", Arial, sans-serif; background: linear-gradient(135deg, #ecfeff, #e0e7ff 55%, #fdf2f8); color: #1f2430; min-height: 100vh; padding: 28px 18px 44px; }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+  .topnav { display: flex; justify-content: center; gap: 10px; margin-bottom: 26px; flex-wrap: wrap; }
+  .topnav a { text-decoration: none; font-weight: 700; color: #3730a3; background: rgba(255,255,255,.85); padding: 10px 18px; border-radius: 999px; box-shadow: 0 6px 18px rgba(31,36,48,.10); }
+  .topnav a.active { background: #1f2430; color: #fff; }
+  header { text-align: center; margin-bottom: 28px; }
+  .badge { display: inline-block; background: #0f766e; color: #fff; padding: 6px 14px; border-radius: 999px; font-size: 13px; letter-spacing: .4px; }
+  h1 { font-size: clamp(34px, 6vw, 54px); margin: 14px 0 8px; }
+  header p { color: #4b5563; font-size: 17px; line-height: 1.6; }
+  .layout { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+  .panel { background: rgba(255,255,255,.94); border-radius: 20px; padding: 24px; box-shadow: 0 18px 45px rgba(31,36,48,.14); }
+  .panel h2 { font-size: 23px; margin-bottom: 8px; }
+  .panel .intro { color: #6b7280; line-height: 1.55; margin-bottom: 8px; }
+  label { display: block; font-weight: 700; margin: 16px 0 7px; }
+  input, select, textarea { width: 100%; font: inherit; padding: 12px 14px; border: 2px solid #e5e7eb; border-radius: 12px; background: #fff; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: #0ea5a4; }
+  input[type="range"] { padding: 0; border: none; accent-color: #0f766e; }
+  input[type="range"]:disabled { opacity: .35; }
+  textarea { min-height: 170px; resize: vertical; line-height: 1.55; font-family: Consolas, monospace; font-size: 14px; }
+  .preview-box { margin-top: 16px; border: 2px dashed #cbd5e1; border-radius: 16px; min-height: 190px; display: flex; align-items: center; justify-content: center; padding: 14px; text-align: center; color: #6b7280; background: #f8fafc; }
+  .preview-box img { max-width: 100%; max-height: 260px; border-radius: 10px; display: none; }
+  .info { color: #4b5563; font-size: 14px; margin-top: 10px; line-height: 1.55; word-break: break-word; }
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+  .btn { border: none; border-radius: 12px; padding: 13px 10px; font: inherit; font-weight: 700; cursor: pointer; transition: transform .15s ease, opacity .15s ease; }
+  .btn:hover { transform: translateY(-2px); opacity: .94; }
+  .btn-light { background: #ccfbf1; color: #115e59; }
+  .btn-primary { background: #0f766e; color: #fff; grid-column: span 2; }
+  .status { min-height: 22px; margin-top: 14px; font-weight: 600; color: #0f766e; line-height: 1.5; }
+  .status.error { color: #dc2626; }
+  footer { text-align: center; color: #6b7280; margin-top: 30px; font-size: 14px; line-height: 1.6; }
+  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="topnav">
+    <a href="index.html">Gift Card Maker</a>
+    <a class="active" href="converter.html">File Converter</a>
+  </nav>
+  <header>
+    <span class="badge">Private by design - nothing is uploaded</span>
+    <h1>File Converter</h1>
+    <p>Convert images and text files right in your browser.<br>Your files never leave your device.</p>
+  </header>
+  <main class="layout">
+    <section class="panel" aria-label="Image converter">
+      <h2>Image Converter</h2>
+      <p class="intro">Convert PNG, JPG and WebP images using the Canvas API.</p>
+      <label for="imageFile">Choose an image</label>
+      <input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp">
+      <div class="preview-box">
+        <span id="previewHint">Your image preview will appear here.</span>
+        <img id="imagePreview" alt="Selected image preview">
+      </div>
+      <p class="info" id="imageInfo">No image selected yet.</p>
+      <label for="imageFormat">Convert to</label>
+      <select id="imageFormat">
+        <option value="image/png">PNG</option>
+        <option value="image/jpeg" selected>JPG</option>
+        <option value="image/webp">WebP</option>
+      </select>
+      <label for="quality">Quality for JPG and WebP: <span id="qualityValue">90</span>%</label>
+      <input id="quality" type="range" min="10" max="100" value="90">
+      <label for="resizeWidth">Resize width in pixels (optional)</label>
+      <input id="resizeWidth" type="number" min="1" max="10000" placeholder="Leave empty to keep the original size">
+      <div class="actions">
+        <button id="convertImageBtn" class="btn btn-primary" type="button">Convert and Download</button>
+      </div>
+      <p class="status" id="imageStatus" role="status" aria-live="polite"></p>
+    </section>
+    <section class="panel" aria-label="Text file tools">
+      <h2>Text File Tools</h2>
+      <p class="intro">Convert between TXT, Markdown, JSON and CSV, with JSON pretty-print and minify.</p>
+      <label for="textFile">Choose a text file</label>
+      <input id="textFile" type="file" accept=".txt,.md,.json,.csv,text/plain,text/markdown,application/json,text/csv">
+      <p class="info" id="textInfo">No text file selected yet. You can also paste text below.</p>
+      <label for="textContent">File content</label>
+      <textarea id="textContent" placeholder="Your file content will appear here, ready to edit or convert."></textarea>
+      <label for="textFormat">Download as</label>
+      <select id="textFormat">
+        <option value="txt">TXT - plain text</option>
+        <option value="md">MD - Markdown</option>
+        <option value="json">JSON</option>
+        <option value="csv">CSV</option>
+      </select>
+      <div class="actions">
+        <button id="prettyBtn" class="btn btn-light" type="button">Pretty-print JSON</button>
+        <button id="minifyBtn" class="btn btn-light" type="button">Minify JSON</button>
+        <button id="convertTextBtn" class="btn btn-primary" type="button">Convert and Download</button>
+      </div>
+      <p class="status" id="textStatus" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+  <footer>Everything runs locally with HTML, CSS and JavaScript. No server, no uploads, no tracking.</footer>
+</div>
+<script>
+  // Everything on this page runs locally in the browser.
+  const byId = function (id) { return document.getElementById(id); };
+  function setStatus(element, text, isError) {
+    element.textContent = text;
+    element.classList.toggle("error", Boolean(isError));
+  }
+  function baseName(fileName) { return fileName.replace(/\.[^.]+$/, "") || "converted"; }
+  function fileExtension(fileName) {
+    const parts = fileName.toLowerCase().split(".");
+    return parts.length > 1 ? parts[parts.length - 1] : "";
+  }
+  function downloadBlob(blob, fileName) {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+  // ---------- Image converter ----------
+  const imageFile = byId("imageFile");
+  const imagePreview = byId("imagePreview");
+  const previewHint = byId("previewHint");
+  const imageInfo = byId("imageInfo");
+  const imageFormat = byId("imageFormat");
+  const quality = byId("quality");
+  const qualityValue = byId("qualityValue");
+  const resizeWidth = byId("resizeWidth");
+  const imageStatus = byId("imageStatus");
+  let loadedImage = null;
+  let loadedImageName = "image";
+  let imageObjectUrl = null;
+  function updateQualityState() {
+    qualityValue.textContent = quality.value;
+    quality.disabled = imageFormat.value === "image/png";
+  }
+  imageFormat.addEventListener("change", updateQualityState);
+  quality.addEventListener("input", updateQualityState);
+  updateQualityState();
+  imageFile.addEventListener("change", function () {
+    const file = imageFile.files[0];
+    if (!file) { return; }
+    const allowed = ["image/png", "image/jpeg", "image/webp"];
+    if (allowed.indexOf(file.type) === -1) {
+      setStatus(imageStatus, "Please choose a PNG, JPG or WebP image.", true);
+      return;
+    }
+    if (imageObjectUrl) { URL.revokeObjectURL(imageObjectUrl); }
+    imageObjectUrl = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = function () {
+      loadedImage = img;
+      loadedImageName = file.name;
+      imagePreview.src = imageObjectUrl;
+      imagePreview.style.display = "block";
+      previewHint.style.display = "none";
+      imageInfo.textContent = file.name + " - " + img.naturalWidth + " x " + img.naturalHeight + " pixels, " + Math.max(1, Math.round(file.size / 1024)) + " KB.";
+      setStatus(imageStatus, "Image loaded. Choose a format and convert.", false);
+    };
+    img.onerror = function () { setStatus(imageStatus, "That image could not be read.", true); };
+    img.src = imageObjectUrl;
+  });
+  byId("convertImageBtn").addEventListener("click", function () {
+    if (!loadedImage) { setStatus(imageStatus, "Choose an image first.", true); return; }
+    let targetWidth = loadedImage.naturalWidth;
+    const requested = parseInt(resizeWidth.value, 10);
+    if (resizeWidth.value.trim() !== "") {
+      if (!requested || requested < 1 || requested > 10000) { setStatus(imageStatus, "Resize width must be between 1 and 10000 pixels.", true); return; }
+      targetWidth = requested;
+    }
+    const targetHeight = Math.max(1, Math.round(loadedImage.naturalHeight * targetWidth / loadedImage.naturalWidth));
+    const canvas = document.createElement("canvas");
+    canvas.width = targetWidth;
+    canvas.height = targetHeight;
+    const ctx = canvas.getContext("2d");
+    // JPG has no transparency, so paint a white background first.
+    if (imageFormat.value === "image/jpeg") { ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, targetWidth, targetHeight); }
+    ctx.drawImage(loadedImage, 0, 0, targetWidth, targetHeight);
+    const extensions = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" };
+    canvas.toBlob(function (blob) {
+      if (!blob) { setStatus(imageStatus, "Conversion failed. Your browser may not support that format.", true); return; }
+      downloadBlob(blob, baseName(loadedImageName) + "-converted." + extensions[imageFormat.value]);
+      setStatus(imageStatus, "Done. Your converted image is downloading (" + targetWidth + " x " + targetHeight + ").", false);
+    }, imageFormat.value, Number(quality.value) / 100);
+  });
+  // ---------- Text file tools ----------
+  const textFile = byId("textFile");
+  const textContent = byId("textContent");
+  const textInfo = byId("textInfo");
+  const textFormat = byId("textFormat");
+  const textStatus = byId("textStatus");
+  let loadedTextName = "converted.txt";
+  textFile.addEventListener("change", function () {
+    const file = textFile.files[0];
+    if (!file) { return; }
+    const allowed = ["txt", "md", "json", "csv"];
+    if (allowed.indexOf(fileExtension(file.name)) === -1) { setStatus(textStatus, "Please choose a TXT, MD, JSON or CSV file.", true); return; }
+    file.text().then(function (content) {
+      loadedTextName = file.name;
+      textContent.value = content;
+      textInfo.textContent = file.name + " - " + Math.max(1, Math.round(file.size / 1024)) + " KB loaded. You can edit it before converting.";
+      setStatus(textStatus, "File loaded. Choose an output format.", false);
+    }).catch(function () { setStatus(textStatus, "That file could not be read.", true); });
+  });
+  // Small CSV reader that understands quoted cells and commas inside quotes.
+  function parseCsv(text) {
+    const rows = [];
+    let row = [];
+    let cell = "";
+    let inQuotes = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      const next = text[i + 1];
+      if (inQuotes) {
+        if (ch === '"' && next === '"') { cell += '"'; i++; }
+        else if (ch === '"') { inQuotes = false; }
+        else { cell += ch; }
+      } else if (ch === '"') { inQuotes = true; }
+      else if (ch === ",") { row.push(cell); cell = ""; }
+      else if (ch === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; }
+      else if (ch !== "\r") { cell += ch; }
+    }
+    if (cell !== "" || row.length > 0) { row.push(cell); rows.push(row); }
+    return rows.filter(function (r) { return r.length > 1 || r[0].trim() !== ""; });
+  }
+  function csvCell(value) {
+    const text = value === null || value === undefined ? "" : String(value);
+    return /[",\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+  }
+  function rowsToCsv(rows) {
+    return rows.map(function (row) { return row.map(csvCell).join(","); }).join("\n");
+  }
+  function csvToObjects(text) {
+    const rows = parseCsv(text);
+    if (rows.length === 0) { return []; }
+    const headers = rows[0].map(function (h, i) { return h.trim() || "column" + (i + 1); });
+    return rows.slice(1).map(function (row) {
+      const item = {};
+      headers.forEach(function (header, i) { item[header] = row[i] === undefined ? "" : row[i]; });
+      return item;
+    });
+  }
+  function jsonToCsv(data) {
+    if (Array.isArray(data) && data.length > 0 && typeof data[0] === "object" && data[0] !== null) {
+      const headers = [];
+      data.forEach(function (item) { Object.keys(item).forEach(function (key) { if (headers.indexOf(key) === -1) { headers.push(key); } }); });
+      const rows = [headers];
+      data.forEach(function (item) { rows.push(headers.map(function (h) { const v = item[h]; return typeof v === "object" && v !== null ? JSON.stringify(v) : v; })); });
+      return rowsToCsv(rows);
+    }
+    if (data && typeof data === "object") {
+      const rows = [["key", "value"]];
+      Object.keys(data).forEach(function (key) { const v = data[key]; rows.push([key, typeof v === "object" && v !== null ? JSON.stringify(v) : v]); });
+      return rowsToCsv(rows);
+    }
+    return rowsToCsv([["value"], [data]]);
+  }
+  function csvToMarkdown(text) {
+    const rows = parseCsv(text);
+    if (rows.length === 0) { return ""; }
+    const clean = function (cell) { return String(cell).replace(/\|/g, "\\|").trim(); };
+    const header = rows[0];
+    const lines = ["| " + header.map(clean).join(" | ") + " |", "| " + header.map(function () { return "---"; }).join(" | ") + " |"];
+    rows.slice(1).forEach(function (row) {
+      const cells = header.map(function (unused, i) { return clean(row[i] === undefined ? "" : row[i]); });
+      lines.push("| " + cells.join(" | ") + " |");
+    });
+    return lines.join("\n");
+  }
+  // Basic, predictable conversions between the four text formats.
+  function convertText(content, sourceExt, targetExt) {
+    const trimmed = content.trim();
+    if (targetExt === "json") {
+      if (sourceExt === "csv") { return JSON.stringify(csvToObjects(content), null, 2); }
+      try { return JSON.stringify(JSON.parse(trimmed), null, 2); }
+      catch (error) { return JSON.stringify({ content: content }, null, 2); }
+    }
+    if (targetExt === "csv") {
+      if (sourceExt === "csv") { return content; }
+      try { return jsonToCsv(JSON.parse(trimmed)); }
+      catch (error) { return rowsToCsv(content.split(/\r?\n/).map(function (line) { return [line]; })); }
+    }
+    if (targetExt === "md") {
+      if (sourceExt === "csv") { return csvToMarkdown(content); }
+      try { return "# JSON Data\n\n```json\n" + JSON.stringify(JSON.parse(trimmed), null, 2) + "\n```\n"; }
+      catch (error) { return content; }
+    }
+    // Plain text output: pretty-print JSON, keep everything else as it is.
+    try { return JSON.stringify(JSON.parse(trimmed), null, 2); }
+    catch (error) { return content; }
+  }
+  function formatJson(pretty) {
+    try {
+      const data = JSON.parse(textContent.value);
+      textContent.value = pretty ? JSON.stringify(data, null, 2) : JSON.stringify(data);
+      setStatus(textStatus, pretty ? "JSON pretty-printed." : "JSON minified.", false);
+    } catch (error) {
+      setStatus(textStatus, "That is not valid JSON, so it cannot be formatted.", true);
+    }
+  }
+  byId("prettyBtn").addEventListener("click", function () { formatJson(true); });
+  byId("minifyBtn").addEventListener("click", function () { formatJson(false); });
+  byId("convertTextBtn").addEventListener("click", function () {
+    const content = textContent.value;
+    if (!content.trim()) { setStatus(textStatus, "Choose a text file or paste some text first.", true); return; }
+    const targetExt = textFormat.value;
+    const sourceExt = fileExtension(loadedTextName);
+    const result = convertText(content, sourceExt, targetExt);
+    const mimeTypes = { txt: "text/plain", md: "text/markdown", json: "application/json", csv: "text/csv" };
+    const blob = new Blob([result], { type: mimeTypes[targetExt] + ";charset=utf-8" });
+    const name = baseName(loadedTextName) + (sourceExt === targetExt ? "-converted" : "") + "." + targetExt;
+    downloadBlob(blob, name);
+    setStatus(textStatus, "Done. " + name + " is downloading.", false);
+  });
+</script>
+</body>
+</html>
